@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Affiche QR{% endblock %}
+{% block content %}
+<div class="eyebrow">Accueil des nouveaux membres</div><div class="page-heading"><div><h1>Affiche d’inscription</h1><p>Imprimez ce code et placez-le à l’entrée de la paroisse.</p></div><button class="button primary no-print" onclick="window.print()">▣ Imprimer</button></div>
+<section class="qr-card"><div><div class="eyebrow">Notre-Dame de la Paix</div><h2>Rejoignez notre communauté</h2><p>Scannez ce code pour créer votre profil en quelques instants.</p><img src="{% url 'qr_image' %}" width="240" height="240" alt="QR code vers le formulaire d’inscription"><small>{{ registration_url }}</small><p class="qr-foot">Bienvenue dans la paroisse</p></div></section>
+{% endblock %}

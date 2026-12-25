@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17392f">
+  <title>{% block title %}Espace paroissial{% endblock %} · Notre-Dame de la Paix</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-symbol">✝</span><span>Notre-Dame de la Paix<small>Vie paroissiale</small></span></a>
+      {% if user.is_authenticated %}
+      <p class="nav-caption">Communauté</p>
+      <nav class="side-nav">
+        <a href="{% url 'dashboard' %}"><span>⌂</span> Accueil</a>
+        <a href="{% url 'events' %}"><span>▦</span> Programme</a>
+        <a href="{% url 'announcements' %}"><span>◉</span> Communiqués</a>
+        <a href="{% url 'profile' %}"><span>♙</span> Mon profil</a>
+        {% if user.is_parish_admin %}<p class="nav-caption admin-label">Administration</p><a href="{% url 'admin_dashboard' %}"><span>⚙</span> Gérer la paroisse</a><a href="{% url 'qr_poster' %}"><span>▦</span> QR d’inscription</a><a href="{% url 'admin:index' %}"><span>↗</span> Outils Django</a>{% endif %}
+      </nav>
+      <div class="sidebar-foot">Connecté · {% if user.is_parish_admin %}Administrateur{% else %}Membre{% endif %}</div>
+      <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">↪ Déconnexion</button></form>
+      {% else %}<div class="sidebar-note">Un lieu de foi, de partage et de joie.</div>{% endif %}
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><span>Votre espace paroissial</span>{% if user.is_authenticated %}<div class="account-chip"><span>{{ user.first_name|default:user.email|slice:':1' }}{{ user.last_name|slice:':1' }}</span><div>{{ user.get_full_name|default:user.email }}<small>{% if user.is_parish_admin %}Administration{% else %}Membre{% endif %}</small></div></div>{% endif %}</header>
+      {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% if user.is_authenticated %}<nav class="mobile-nav"><a href="{% url 'dashboard' %}">⌂<small>Accueil</small></a><a href="{% url 'events' %}">▦<small>Programme</small></a><a href="{% url 'announcements' %}">◉<small>Infos</small></a><a href="{% url 'profile' %}">♙<small>Profil</small></a>{% if user.is_parish_admin %}<a href="{% url 'admin_dashboard' %}">⚙<small>Admin</small></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">↪<small>Sortir</small></button></form></nav>{% endif %}
+</body>
+</html>

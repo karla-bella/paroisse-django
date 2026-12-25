@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Programme{% endblock %}
+{% block content %}
+<div class="eyebrow">Vivre et se retrouver</div><div class="page-heading"><div><h1>Le programme</h1><p>Les rendez-vous et activités de la communauté.</p></div></div>
+<section class="panel list-panel"><div class="section-head"><h2>À venir</h2></div>{% for event in events %}<article class="event-item event-large"><div class="event-date"><b>{{ event.starts_at|date:"d" }}</b><small>{{ event.starts_at|date:"M" }}</small></div><div><h3>{{ event.title }}</h3><p>{{ event.starts_at|date:"l j F Y · H:i" }} · {{ event.location }}</p>{% if event.description %}<p class="prose">{{ event.description|linebreaksbr }}</p>{% endif %}</div></article>{% empty %}<p class="empty-state">Aucune activité à venir pour le moment.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="eyebrow">Vos informations personnelles</div><div class="page-heading"><div><h1>Mon profil</h1><p>Modifiez les coordonnées de votre compte paroissial.</p></div></div>
+<section class="panel profile-panel"><form method="post" class="form-stack profile-form">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button class="button primary" type="submit">Enregistrer mes modifications</button></form></section>
+{% endblock %}

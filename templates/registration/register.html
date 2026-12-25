@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<section class="auth-card register-card">
+  <div class="eyebrow">Bienvenue dans la communauté</div><h1>Créer mon profil</h1><p class="lead">Quelques informations pour rejoindre la paroisse.</p>
+  <form method="post" class="form-stack">{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <button class="button primary full" type="submit">Créer mon compte →</button>
+  </form>
+  <p class="privacy-note">Vos coordonnées servent à gérer votre profil paroissial.</p><p class="auth-switch">Vous avez déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+</section>
+{% endblock %}
