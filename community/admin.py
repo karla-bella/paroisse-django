@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
-from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishUser
+from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishSection, ParishUser
 
 
 class ParishUserCreationForm(UserCreationForm):
@@ -45,8 +45,8 @@ class AnnouncementAdmin(admin.ModelAdmin):
 
 @admin.register(ParishEvent)
 class ParishEventAdmin(admin.ModelAdmin):
-    list_display = ("title", "starts_at", "location", "created_by")
-    list_filter = ("starts_at",)
+    list_display = ("title", "category", "starts_at", "location", "created_by")
+    list_filter = ("category", "starts_at")
     search_fields = ("title", "location", "description")
 
 
@@ -55,6 +55,21 @@ class DailyMeditationAdmin(admin.ModelAdmin):
     list_display = ("day", "title", "scripture", "author")
     list_filter = ("day",)
     search_fields = ("title", "scripture", "reflection")
+
+
+@admin.register(ParishSection)
+class ParishSectionAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "is_published", "display_order", "updated_at")
+    list_filter = ("category", "is_published")
+    search_fields = ("title", "body")
+    list_editable = ("is_published", "display_order")
+    readonly_fields = ("created_at", "updated_at")
+    exclude = ("created_by",)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.created_by = request.user
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(Attendance)

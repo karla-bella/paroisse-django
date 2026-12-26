@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
-from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishUser
+from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishSection, ParishUser
 
 
 class EmailLoginForm(AuthenticationForm):
@@ -59,7 +59,7 @@ class ParishEventForm(forms.ModelForm):
 
     class Meta:
         model = ParishEvent
-        fields = ("title", "starts_at", "location", "description")
+        fields = ("title", "category", "starts_at", "location", "description")
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
 
@@ -70,6 +70,17 @@ class DailyMeditationForm(forms.ModelForm):
         model = DailyMeditation
         fields = ("day", "title", "scripture", "reflection")
         widgets = {"reflection": forms.Textarea(attrs={"rows": 5})}
+
+
+class ParishSectionForm(forms.ModelForm):
+    class Meta:
+        model = ParishSection
+        fields = ("category", "title", "body", "image", "image_url", "display_order", "is_published")
+        widgets = {
+            "body": forms.Textarea(attrs={"rows": 8, "placeholder": "Écris ici les informations à partager dans cette rubrique."}),
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "image_url": forms.URLInput(attrs={"placeholder": "https://… (facultatif)"}),
+        }
 
 
 class AttendanceForm(forms.ModelForm):

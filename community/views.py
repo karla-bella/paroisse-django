@@ -4,13 +4,14 @@ import qrcode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
+from django.db.models import Q
 from django.http import HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, FormView, ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, DeleteView, FormView, ListView, TemplateView, UpdateView
 
 from .access import AdminDashboardView, MemberPageMixin, ParishAdminRequiredMixin
 from .forms import (
@@ -20,14 +21,15 @@ from .forms import (
     EmailLoginForm,
     MemberProfileForm,
     MemberRegistrationForm,
+    ParishSectionForm,
     ParishEventForm,
 )
-from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishUser
+from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishSection, ParishUser
 from .services import ParishContentService
 
 
 def home(request):
-    return redirect("admin_dashboard" if request.user.is_authenticated and request.user.is_parish_admin else "dashboard" if request.user.is_authenticated else "login")
+    return render(request, "community/home.html", ParishContentService.dashboard())
 
 
 class ParishLoginView(LoginView):
@@ -36,7 +38,7 @@ class ParishLoginView(LoginView):
     redirect_authenticated_user = True
 
 
-class ParishLogoutView(LoginView):
+class ParishLogoutView(LogoutView):
     next_page = "login"
 
 
@@ -63,21 +65,65 @@ class MemberDashboardView(MemberPageMixin, TemplateView):
         return {**super().get_context_data(**kwargs), **ParishContentService.dashboard()}
 
 
-class AnnouncementListView(MemberPageMixin, ListView):
+class AnnouncementListView(ListView):
     template_name = "community/announcements.html"
     context_object_name = "announcements"
     paginate_by = 15
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["announcement_categories"] = Announcement.Category.choices
+        return context
 
     def get_queryset(self):
         return ParishContentService.announcements()
 
 
-class EventListView(MemberPageMixin, ListView):
+class EventListView(ListView):
     template_name = "community/events.html"
     context_object_name = "events"
 
     def get_queryset(self):
         return ParishContentService.upcoming_events()
+
+
+class ParishSectionView(TemplateView):
+    template_name = "community/section.html"
+
+    pages = {
+        "history": ("Historique de la paroisse", "Découvrez l’histoire de la paroisse Saint-Jean/Kamalondo.", [ParishSection.Category.HISTORY]),
+        "youth": ("Espace des jeunes", "Activités, enfants, groupes et mouvements de la paroisse.", [ParishSection.Category.YOUTH, ParishSection.Category.CHILDREN, ParishSection.Category.GROUP]),
+        "liturgy": ("Espace liturgie", "Les équipes et services qui accompagnent la liturgie.", [ParishSection.Category.LITURGY]),
+        "sacraments": ("Espace sacrements", "Les nouvelles et informations liées aux sacrements et à la vie de la communauté.", [ParishSection.Category.SACRAMENTS]),
+        "gallery": ("Quelques images", "Photos de la paroisse et de ses activités.", [ParishSection.Category.GALLERY]),
+    }
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        page = self.pages[self.kwargs["page"]]
+        context.update({
+            "page_title": page[0],
+            "page_intro": page[1],
+            "sections": ParishSection.objects.filter(is_published=True, category__in=page[2]),
+        })
+        if self.kwargs["page"] == "youth":
+            context["events"] = ParishEvent.objects.filter(
+                category__in=[ParishEvent.Category.YOUTH, ParishEvent.Category.CHILDREN, ParishEvent.Category.GROUP],
+                starts_at__gte=timezone.now(),
+            )
+        return context
+
+
+class MassProgramView(TemplateView):
+    template_name = "community/mass_program.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["events"] = ParishEvent.objects.filter(
+            Q(category=ParishEvent.Category.MASS) | Q(title__icontains="messe"),
+            starts_at__gte=timezone.now(),
+        )
+        return context
 
 
 class MemberProfileView(MemberPageMixin, UpdateView):
@@ -125,12 +171,23 @@ class AdminEventCreateView(ParishAdminRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        messages.success(self.request, "L’activité a été ajoutée au programme.")
+        if form.instance.category == ParishEvent.Category.MASS:
+            messages.success(self.request, "La messe a été ajoutée au programme. Vérifie que sa date est à venir.")
+        else:
+            messages.success(self.request, "L’activité a été ajoutée au programme.")
         return super().form_valid(form)
 
     def get_success_url(self):
         return reverse("admin_dashboard")
 
+
+class AdminMassCreateView(AdminEventCreateView):
+    extra_context = {"page_title": "Programmer une messe", "back_url": "admin_dashboard"}
+
+    def get_initial(self):
+        initial = super().get_initial()
+        initial["category"] = ParishEvent.Category.MASS
+        return initial
 
 class AdminMeditationCreateView(ParishAdminRequiredMixin, CreateView):
     model = DailyMeditation
@@ -145,6 +202,58 @@ class AdminMeditationCreateView(ParishAdminRequiredMixin, CreateView):
 
     def get_success_url(self):
         return reverse("admin_dashboard")
+
+
+class AdminSectionListView(ParishAdminRequiredMixin, TemplateView):
+    template_name = "community/admin_sections.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["sections"] = ParishSection.objects.select_related("created_by").all()
+        context["section_categories"] = ParishSection.Category.choices
+        return context
+
+
+class AdminSectionCreateView(ParishAdminRequiredMixin, CreateView):
+    model = ParishSection
+    form_class = ParishSectionForm
+    template_name = "community/form_page.html"
+    extra_context = {"page_title": "Ajouter un contenu de rubrique", "back_url": "admin_sections"}
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, "Le contenu de la rubrique a été enregistré.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("admin_sections")
+
+
+class AdminSectionUpdateView(ParishAdminRequiredMixin, UpdateView):
+    model = ParishSection
+    form_class = ParishSectionForm
+    template_name = "community/form_page.html"
+    extra_context = {"page_title": "Modifier le contenu", "back_url": "admin_sections"}
+
+    def get_success_url(self):
+        return reverse("admin_sections")
+
+    def form_valid(self, form):
+        messages.success(self.request, "La rubrique a été mise à jour.")
+        return super().form_valid(form)
+
+
+class AdminSectionDeleteView(ParishAdminRequiredMixin, DeleteView):
+    model = ParishSection
+    template_name = "community/confirm_delete.html"
+    context_object_name = "section"
+
+    def get_success_url(self):
+        return reverse("admin_sections")
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, "Le contenu a été supprimé.")
+        return super().delete(request, *args, **kwargs)
 
 
 class AdminAttendanceCreateView(ParishAdminRequiredMixin, FormView):

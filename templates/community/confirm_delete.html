@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Supprimer un contenu{% endblock %}
+{% block content %}
+<div class="eyebrow">Administration · Confirmation</div>
+<section class="panel delete-panel"><div class="section-empty-icon">!</div><h1>Supprimer ce contenu ?</h1><p><strong>{{ section.title }}</strong> ne sera plus visible sur le site.</p><form method="post" class="delete-actions">{% csrf_token %}<a class="button quiet" href="{% url 'admin_sections' %}">Annuler</a><button class="button danger" type="submit">Supprimer définitivement</button></form></section>
+{% endblock %}

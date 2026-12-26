@@ -57,7 +57,7 @@ class ParishUser(AbstractUser):
 
     @property
     def is_parish_admin(self):
-        return self.is_active and self.role == self.Role.ADMIN
+        return self.is_active and (self.role == self.Role.ADMIN or self.is_staff or self.is_superuser)
 
 
 class Announcement(models.Model):
@@ -66,6 +66,9 @@ class Announcement(models.Model):
         YOUTH = "jeunes", "Jeunes"
         SOLIDARITY = "solidarite", "Solidarité"
         PRAYER = "priere", "Prière"
+        CHILDREN = "enfants", "Enfants"
+        LITURGY = "liturgie", "Liturgie"
+        SACRAMENTS = "sacrements", "Sacrements"
 
     title = models.CharField("titre", max_length=160)
     body = models.TextField("message")
@@ -91,7 +94,15 @@ class Announcement(models.Model):
 
 
 class ParishEvent(models.Model):
+    class Category(models.TextChoices):
+        PARISH = "paroisse", "Paroisse"
+        MASS = "messe", "Messe"
+        YOUTH = "jeunes", "Jeunes"
+        CHILDREN = "enfants", "Enfants"
+        GROUP = "groupe", "Groupe ou mouvement"
+
     title = models.CharField("activité", max_length=160)
+    category = models.CharField("rubrique", max_length=20, choices=Category.choices, default=Category.PARISH)
     description = models.TextField("détails", blank=True)
     location = models.CharField("lieu", max_length=180)
     starts_at = models.DateTimeField("date et heure")
@@ -105,6 +116,36 @@ class ParishEvent(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ParishSection(models.Model):
+    class Category(models.TextChoices):
+        HISTORY = "histoire", "Historique de la paroisse"
+        YOUTH = "jeunes", "Espace des jeunes"
+        CHILDREN = "enfants", "Activités des enfants"
+        GROUP = "groupes", "Groupes et mouvements"
+        LITURGY = "liturgie", "Espace liturgie"
+        SACRAMENTS = "sacrements", "Espace sacrements"
+        GALLERY = "galerie", "Galerie photos"
+
+    category = models.CharField("rubrique", max_length=20, choices=Category.choices)
+    title = models.CharField("titre", max_length=160)
+    body = models.TextField("contenu")
+    image = models.ImageField("photo à téléverser", upload_to="parish_gallery/%Y/%m/", blank=True)
+    image_url = models.URLField("adresse de la photo", blank=True, help_text="Facultatif : utilisé seulement si aucun fichier n’est téléversé.")
+    display_order = models.PositiveSmallIntegerField("ordre d’affichage", default=0)
+    is_published = models.BooleanField("publié", default=False)
+    created_by = models.ForeignKey("community.ParishUser", on_delete=models.PROTECT, related_name="parish_sections", verbose_name="créé par")
+    created_at = models.DateTimeField("créé le", auto_now_add=True)
+    updated_at = models.DateTimeField("modifié le", auto_now=True)
+
+    class Meta:
+        ordering = ("display_order", "-created_at")
+        verbose_name = "contenu de rubrique"
+        verbose_name_plural = "contenus des rubriques"
+
+    def __str__(self):
+        return f"{self.get_category_display()} — {self.title}"
 
 
 class DailyMeditation(models.Model):

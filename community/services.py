@@ -10,7 +10,7 @@ class ParishContentService:
     def dashboard():
         today = timezone.localdate()
         return {
-            "meditation": DailyMeditation.objects.filter(day__lte=today).first(),
+            "meditation": DailyMeditation.objects.filter(day=today).first(),
             "announcements": Announcement.objects.filter(is_published=True, published_at__lte=timezone.now())[:4],
             "events": ParishEvent.objects.filter(starts_at__gte=timezone.now()).select_related("created_by")[:5],
         }

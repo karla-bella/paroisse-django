@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Gérer les rubriques{% endblock %}
+{% block content %}
+<div class="eyebrow">Administration · Contenus</div>
+<div class="page-heading"><div><h1>Gérer les rubriques</h1><p>Ajoute un texte ou une image, modifie-le, puis choisis quand le publier.</p></div><a class="button primary" href="{% url 'admin_section_create' %}">＋ Ajouter un contenu</a></div>
+<section class="panel management-panel">
+  <div class="management-filters">
+    <label class="filter-control"><span>Rechercher</span><input id="section-filter-input" type="search" placeholder="Titre ou contenu…" autocomplete="off"></label>
+    <label class="filter-control"><span>Rubrique</span><select id="section-category-filter"><option value="">Toutes les rubriques</option>{% for value, label in section_categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="management-list" id="section-list">
+  {% for section in sections %}
+    <article class="management-row" data-filter-item data-filter-category="{{ section.category }}" data-filter-search="{{ section.title }} {{ section.body }} {{ section.get_category_display }}">
+      {% if section.image %}<img class="management-thumb" src="{{ section.image.url }}" alt="{{ section.title }}">{% elif section.image_url %}<img class="management-thumb" src="{{ section.image_url }}" alt="{{ section.title }}">{% endif %}<div class="management-copy"><span class="tag">{{ section.get_category_display }}</span><h2>{{ section.title }}</h2><p>{{ section.body|truncatechars:150 }}</p><small>Ordre {{ section.display_order }} · Modifié le {{ section.updated_at|date:"j F Y" }}</small></div>
+      <div class="management-side"><span class="status-pill {% if section.is_published %}is-published{% else %}is-draft{% endif %}">{% if section.is_published %}Publié{% else %}Brouillon{% endif %}</span><div class="management-buttons"><a class="button quiet" href="{% url 'admin_section_update' section.pk %}">Modifier</a><a class="button danger" href="{% url 'admin_section_delete' section.pk %}">Supprimer</a></div></div>
+    </article>
+  {% empty %}
+    <div class="empty-section"><span class="section-empty-icon">✧</span><h2>Aucun contenu de rubrique</h2><p>Ajoute une première histoire, activité, information liturgique ou photo.</p><a class="button primary" href="{% url 'admin_section_create' %}">Ajouter un contenu</a></div>
+  {% endfor %}
+  </div>
+  <p class="empty-state filter-empty" id="section-filter-empty" hidden>Aucun contenu ne correspond à ces filtres.</p>
+</section>
+{% endblock %}

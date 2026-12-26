@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Bienvenue{% endblock %}
+{% block content %}
+<section class="welcome-banner">
+  <div><div class="eyebrow">Bienvenue dans votre communauté</div><h1>Paroisse <em>Saint-Jean/Kamalondo</em></h1><p>Retrouvons-nous autour de la foi, de la prière et de la vie de notre paroisse.</p><div class="welcome-actions">{% if user.is_authenticated %}<a class="button primary" href="{% url 'dashboard' %}">Accéder à mon espace membre</a>{% else %}<a class="button primary" href="{% url 'register' %}">Créer mon profil membre</a><a class="button quiet" href="{% url 'login' %}">J’ai déjà un compte</a>{% endif %}</div></div>
+  <img src="{% static 'images/logo-chapelle.jpeg' %}" alt="Chapelle de la paroisse Saint-Jean/Kamalondo">
+</section>
+<section class="hero home-meditation"><div><div class="eyebrow light">Méditation du jour{% if meditation %} · {{ meditation.scripture }}{% endif %}</div><h2>{% if meditation %}{{ meditation.title }}{% else %}Un temps pour faire place à la lumière.{% endif %}</h2><p>{% if meditation %}{{ meditation.reflection|linebreaksbr }}{% else %}La méditation du jour sera publiée par l’équipe paroissiale.{% endif %}</p></div><span class="hero-cross">✝</span></section>
+<div class="section-head home-section-head"><h2>La vie de la paroisse</h2><span>Choisissez une rubrique</span></div>
+<section class="rubric-grid">
+  <a class="rubric-card" href="{% url 'dashboard' %}"><span>♙</span><div><h3>Votre espace membre</h3><p>Votre profil et les informations réservées aux membres.</p></div></a>
+  <a class="rubric-card" href="{% url 'mass_program' %}"><span>✝</span><div><h3>Programme des messes</h3><p>Messes en semaine et rendez-vous du dimanche.</p></div></a>
+  <a class="rubric-card" href="{% url 'announcements' %}"><span>◉</span><div><h3>Communiqués paroissiaux</h3><p>Retrouvez les annonces et nouvelles de la communauté.</p></div></a>
+  <a class="rubric-card" href="{% url 'youth' %}"><span>☆</span><div><h3>Espace des jeunes</h3><p>Activités, enfants, Kiro, scouts, groupes K et autres mouvements.</p></div></a>
+  <a class="rubric-card" href="{% url 'history' %}"><span>⌂</span><div><h3>Historique de la paroisse</h3><p>Découvrez l’histoire de Saint-Jean/Kamalondo.</p></div></a>
+  <a class="rubric-card" href="{% url 'liturgy' %}"><span>♫</span><div><h3>Espace liturgie</h3><p>Acolytes, chorales, bedeaux et ministres de l’Eucharistie.</p></div></a>
+  <a class="rubric-card" href="{% url 'sacraments' %}"><span>♡</span><div><h3>Espace sacrements</h3><p>Baptêmes, mariages, défunts et autres annonces.</p></div></a>
+  <a class="rubric-card" href="{% url 'gallery' %}"><span>▧</span><div><h3>Quelques images</h3><p>La paroisse et ses activités en images.</p></div></a>
+</section>
+{% endblock %}
