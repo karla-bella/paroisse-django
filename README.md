@@ -68,15 +68,17 @@ Le fichier `.env` contient les réglages locaux. Le site démarre avec SQLite; l
 
 Pour le vrai site, modifie `TIME_ZONE` dans `.env` selon le fuseau de la paroisse. Exemples : `Africa/Kinshasa`, `Africa/Dakar`, `Europe/Paris`. Renseigne aussi `PUBLIC_SITE_URL` avec le domaine public afin que le QR ouvre le vrai site. Configure `EMAIL_HOST` et les autres paramètres SMTP pour envoyer les courriels depuis l’adresse de la paroisse.
 
-## Déploiement sur Vercel
+## Déploiement
 
-Vercel détecte directement Django à partir de `manage.py` et de `config.wsgi`. Les fichiers statiques sont collectés et servis par le CDN Vercel. Aucun serveur Waitress ni fichier de routage Vercel spécial n’est nécessaire.
+Le projet inclut Waitress pour servir Django et PostgreSQL via `DATABASE_URL`. Pour le déploiement, l’hébergeur devra fournir `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `DATABASE_URL`, `PUBLIC_SITE_URL` et les paramètres SMTP. Sur le serveur, lance :
 
-Le site doit utiliser une base PostgreSQL persistante. Dans Vercel, configure les variables `SECRET_KEY`, `DEBUG=False`, `DATABASE_URL`, `PUBLIC_SITE_URL`, `TIME_ZONE` et les paramètres SMTP. Vercel ajoute automatiquement le domaine `.vercel.app` aux hôtes et origines CSRF autorisés. Le démarrage échoue volontairement si Vercel n’a pas reçu `DATABASE_URL`, pour éviter d’enregistrer les données dans un SQLite temporaire.
+```bash
+python manage.py migrate
+python manage.py collectstatic --noinput
+waitress-serve --host=0.0.0.0 --port=${PORT:-8000} config.wsgi:application
+```
 
-Pour synchroniser avec les données actuelles, réutilise la base Render uniquement si elle est PostgreSQL et accepte les connexions externes. Sinon, exporte les données de Render puis importe-les dans une base PostgreSQL durable avant de basculer le domaine. Ne supprime pas la base Render avant d’avoir vérifié les comptes, les contenus, les connexions et les images sur Vercel.
-
-Les images téléversées dans `media/` ont besoin d’un stockage d’objets durable distinct. Le disque local des fonctions Vercel ne doit pas servir de stockage permanent pour les photos.
+Il faut encore choisir l’hébergeur, le domaine, le nom/logo définitifs de la paroisse et le fuseau horaire. Le site n’est pas publié dans cette étape, car aucun compte d’hébergement ni domaine n’a été fourni.
 
 ## Organisation des fichiers
 
