@@ -41,4 +41,27 @@
     itemSelector: "#section-list [data-filter-item]",
     emptyId: "section-filter-empty",
   });
+
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-control";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const toggle = document.createElement("button");
+    toggle.className = "password-toggle";
+    toggle.type = "button";
+    toggle.textContent = "Afficher";
+    toggle.setAttribute("aria-label", "Afficher le mot de passe");
+    toggle.setAttribute("aria-pressed", "false");
+    wrapper.appendChild(toggle);
+
+    toggle.addEventListener("click", () => {
+      const showPassword = input.type === "password";
+      input.type = showPassword ? "text" : "password";
+      toggle.textContent = showPassword ? "Masquer" : "Afficher";
+      toggle.setAttribute("aria-label", showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe");
+      toggle.setAttribute("aria-pressed", String(showPassword));
+    });
+  });
 })();

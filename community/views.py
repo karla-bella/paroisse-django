@@ -1,4 +1,5 @@
 from io import BytesIO
+from urllib.parse import urlsplit
 
 import qrcode
 from django.conf import settings
@@ -274,15 +275,24 @@ class QrPosterView(ParishAdminRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["registration_url"] = f"{settings.PUBLIC_SITE_URL}{reverse('register')}"
+        context["registration_url"] = parish_registration_url(self.request)
         return context
 
 
 class QrCodeImageView(ParishAdminRequiredMixin, View):
     def get(self, request, *args, **kwargs):
-        target = f"{settings.PUBLIC_SITE_URL}{reverse('register')}"
+        target = parish_registration_url(request)
         image = qrcode.make(target)
         buffer = BytesIO()
         image.save(buffer, format="PNG")
-        return HttpResponse(buffer.getvalue(), content_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+        return HttpResponse(buffer.getvalue(), content_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+def parish_registration_url(request):
+    path = reverse("register")
+    configured_base = settings.PUBLIC_SITE_URL.strip().rstrip("/")
+    hostname = urlsplit(configured_base).hostname
+    if not configured_base or hostname in {"localhost", "127.0.0.1", "::1"}:
+        configured_base = request.build_absolute_uri("/").rstrip("/")
+    return f"{configured_base}{path}"
 
