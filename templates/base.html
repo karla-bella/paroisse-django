@@ -15,17 +15,17 @@
       {% if user.is_authenticated %}
       <p class="nav-caption">Communauté</p>
       <nav class="side-nav">
-        <a href="{% url 'home' %}"><span>⌂</span> Accueil de la paroisse</a>
-        <a href="{% url 'dashboard' %}"><span>♙</span> Mon espace membre</a>
-        <a href="{% url 'mass_program' %}"><span>✝</span> Programme des messes</a>
-        <a href="{% url 'announcements' %}"><span>◉</span> Communiqués</a>
-        <a href="{% url 'youth' %}"><span>☆</span> Espace des jeunes</a>
-        <a href="{% url 'history' %}"><span>⌂</span> Historique</a>
-        <a href="{% url 'liturgy' %}"><span>♫</span> Liturgie</a>
-        <a href="{% url 'sacraments' %}"><span>♡</span> Sacrements</a>
-        <a href="{% url 'gallery' %}"><span>▧</span> Galerie photos</a>
-        <a href="{% url 'profile' %}"><span>♙</span> Mon profil</a>
-        {% if user.is_parish_admin %}<p class="nav-caption admin-label">Administration</p><a href="{% url 'admin_dashboard' %}"><span>⚙</span> Gérer la paroisse</a><a href="{% url 'qr_poster' %}"><span>▦</span> QR d’inscription</a><a href="{% url 'admin:index' %}"><span>↗</span> Outils Django</a>{% endif %}
+        <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><span>⌂</span> Accueil de la paroisse</a>
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><span>♙</span> Mon espace membre</a>
+        <a href="{% url 'mass_program' %}" {% if request.resolver_match.url_name == 'mass_program' %}aria-current="page"{% endif %}><span>✝</span> Programme des messes</a>
+        <a href="{% url 'announcements' %}" {% if request.resolver_match.url_name == 'announcements' %}aria-current="page"{% endif %}><span>◉</span> Communiqués</a>
+        <a href="{% url 'youth' %}" {% if request.resolver_match.url_name == 'youth' %}aria-current="page"{% endif %}><span>☆</span> Espace des jeunes</a>
+        <a href="{% url 'history' %}" {% if request.resolver_match.url_name == 'history' %}aria-current="page"{% endif %}><span>⌂</span> Historique</a>
+        <a href="{% url 'liturgy' %}" {% if request.resolver_match.url_name == 'liturgy' %}aria-current="page"{% endif %}><span>♫</span> Liturgie</a>
+        <a href="{% url 'sacraments' %}" {% if request.resolver_match.url_name == 'sacraments' %}aria-current="page"{% endif %}><span>♡</span> Sacrements</a>
+        <a href="{% url 'gallery' %}" {% if request.resolver_match.url_name == 'gallery' %}aria-current="page"{% endif %}><span>▧</span> Galerie photos</a>
+        <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><span>♙</span> Mon profil</a>
+        {% if user.is_parish_admin %}<p class="nav-caption admin-label">Administration</p><a href="{% url 'admin_dashboard' %}" {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'admin_sections' or request.resolver_match.url_name == 'admin_section_create' or request.resolver_match.url_name == 'admin_section_update' or request.resolver_match.url_name == 'admin_section_delete' %}aria-current="page"{% endif %}><span>⚙</span> Gérer la paroisse</a><a href="{% url 'qr_poster' %}" {% if request.resolver_match.url_name == 'qr_poster' or request.resolver_match.url_name == 'qr_image' %}aria-current="page"{% endif %}><span>▦</span> QR d’inscription</a><a href="{% url 'admin:index' %}" {% if request.resolver_match.namespace == 'admin' %}aria-current="page"{% endif %}><span>↗</span> Outils Django</a>{% endif %}
       </nav>
       <div class="sidebar-foot">Connecté · {% if user.is_parish_admin %}Administrateur{% else %}Membre{% endif %}</div>
       <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">↪ Déconnexion</button></form>
@@ -37,7 +37,7 @@
       {% block content %}{% endblock %}
     </main>
   </div>
-  {% if user.is_authenticated %}<nav class="mobile-nav"><a href="{% url 'home' %}">⌂<small>Paroisse</small></a><a href="{% url 'dashboard' %}">♙<small>Mon espace</small></a><a href="{% url 'mass_program' %}">▦<small>Messes</small></a><a href="{% url 'announcements' %}">◉<small>Infos</small></a>{% if user.is_parish_admin %}<a href="{% url 'admin_dashboard' %}">⚙<small>Admin</small></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">↪<small>Sortir</small></button></form></nav>{% endif %}
+  {% if user.is_authenticated %}<nav class="mobile-nav"><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>⌂<small>Paroisse</small></a><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>♙<small>Mon espace</small></a><a href="{% url 'mass_program' %}" {% if request.resolver_match.url_name == 'mass_program' %}aria-current="page"{% endif %}>▦<small>Messes</small></a><a href="{% url 'announcements' %}" {% if request.resolver_match.url_name == 'announcements' %}aria-current="page"{% endif %}>◉<small>Infos</small></a>{% if user.is_parish_admin %}<a href="{% url 'admin_dashboard' %}" {% if request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}>⚙<small>Admin</small></a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">↪<small>Sortir</small></button></form></nav>{% endif %}
   <script src="{% static 'js/app.js' %}" defer></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ class MemberRegistrationView(FormView):
         user = form.save()
         login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
         messages.success(self.request, "Bienvenue dans la communauté paroissiale.")
-        return redirect("dashboard")
+        return redirect("home")
 
 
 class MemberDashboardView(MemberPageMixin, TemplateView):
