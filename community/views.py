@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -19,14 +19,16 @@ from .forms import (
     AnnouncementForm,
     AttendanceForm,
     DailyMeditationForm,
+    GalleryPhotoUploadForm,
     EmailLoginForm,
     MemberProfileForm,
     MemberRegistrationForm,
     ParishSectionForm,
     ParishEventForm,
 )
-from .models import Announcement, Attendance, DailyMeditation, ParishEvent, ParishSection, ParishUser
+from .models import Announcement, Attendance, DailyMeditation, GalleryPhoto, ParishEvent, ParishSection, ParishUser
 from .services import ParishContentService
+
 
 
 def home(request):
@@ -107,6 +109,8 @@ class ParishSectionView(TemplateView):
             "page_intro": page[1],
             "sections": ParishSection.objects.filter(is_published=True, category__in=page[2]),
         })
+        if self.kwargs["page"] == "gallery":
+            context["gallery_photos"] = GalleryPhoto.objects.filter(is_published=True)
         if self.kwargs["page"] == "youth":
             context["events"] = ParishEvent.objects.filter(
                 category__in=[ParishEvent.Category.YOUTH, ParishEvent.Category.CHILDREN, ParishEvent.Category.GROUP],
@@ -255,6 +259,32 @@ class AdminSectionDeleteView(ParishAdminRequiredMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(request, "Le contenu a été supprimé.")
         return super().delete(request, *args, **kwargs)
+
+
+class AdminGalleryView(ParishAdminRequiredMixin, TemplateView):
+    template_name = "community/admin_gallery.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["photos"] = GalleryPhoto.objects.all()
+        return context
+
+
+class AdminGalleryUploadView(ParishAdminRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        form = GalleryPhotoUploadForm(request.POST, request.FILES)
+        if not form.is_valid():
+            return JsonResponse({"ok": False, "error": "; ".join(form.errors.get("image", ["Vérifie les informations de la photo."]))}, status=400)
+
+        image = form.cleaned_data["image"]
+        photo = GalleryPhoto(
+            caption=form.cleaned_data["caption"],
+            is_published=form.cleaned_data["is_published"],
+            uploaded_by=request.user,
+        )
+        photo.image = image
+        photo.save()
+        return JsonResponse({"ok": True, "photo": {"id": photo.pk, "caption": photo.caption, "url": photo.image.url}})
 
 
 class AdminAttendanceCreateView(ParishAdminRequiredMixin, FormView):

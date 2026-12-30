@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Gérer les photos{% endblock %}
+{% block content %}
+<div class="eyebrow">Administration · Galerie</div>
+<div class="page-heading"><div><h1>Gérer les photos</h1><p>Sélectionne plusieurs photos en une fois. Chaque photo est envoyée séparément.</p></div><a class="button quiet" href="{% url 'admin_dashboard' %}">Retour à l’administration</a></div>
+<section class="panel gallery-upload-panel">
+  <form id="gallery-upload-form" data-upload-url="{% url 'admin_gallery_upload' %}" data-csrf="{{ csrf_token }}">
+    <label class="filter-control" for="gallery-images">Photos à ajouter</label>
+    <input id="gallery-images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+    <p class="help-text">JPEG, PNG ou WebP. Les images volumineuses sont réduites automatiquement. Taille maximale après réduction : 4 Mo par photo.</p>
+    <label class="filter-control" for="gallery-caption">Légende (facultatif, appliquée à chaque photo)</label>
+    <input id="gallery-caption" name="caption" type="text" maxlength="180" placeholder="Ex. Messe de Noël 2026">
+    <label class="gallery-publish"><input type="checkbox" name="is_published" checked> Publier les photos dans la galerie</label>
+    <button class="button primary" type="submit">Téléverser les photos</button>
+    <div id="gallery-upload-status" class="gallery-upload-status" role="status" aria-live="polite"></div>
+    <progress id="gallery-upload-progress" max="100" value="0" hidden></progress>
+  </form>
+</section>
+<div class="section-head gallery-admin-heading"><h2>Photos enregistrées</h2><span>{{ photos|length }} photo{{ photos|length|pluralize:"s" }}</span></div>
+<section class="gallery-photo-grid">
+{% for photo in photos %}<article class="gallery-photo-card"><img src="{% if photo.image %}{{ photo.image.url }}{% else %}{{ photo.image_url }}{% endif %}" alt="{{ photo.caption|default:'Photo de la paroisse' }}" loading="lazy"><div><p>{{ photo.caption|default:"Sans légende" }}</p><span class="status-pill {% if photo.is_published %}is-published{% else %}is-draft{% endif %}">{% if photo.is_published %}Publiée{% else %}Brouillon{% endif %}</span></div></article>{% empty %}<article class="panel empty-section"><h2>La galerie est vide</h2><p>Choisis plusieurs photos ci-dessus pour commencer.</p></article>{% endfor %}
+</section>
+{% endblock %}

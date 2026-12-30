@@ -83,6 +83,20 @@ class ParishSectionForm(forms.ModelForm):
         }
 
 
+class GalleryPhotoUploadForm(forms.Form):
+    image = forms.ImageField(label="Photo")
+    caption = forms.CharField(label="Légende", max_length=180, required=False)
+    is_published = forms.BooleanField(label="Publier dans la galerie", required=False, initial=True)
+
+    def clean_image(self):
+        image = self.cleaned_data["image"]
+        if image.size > 4 * 1024 * 1024:
+            raise forms.ValidationError("Chaque photo doit faire 4 Mo maximum. Les grandes photos seront réduites automatiquement dans le navigateur.")
+        if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+            raise forms.ValidationError("Choisis une photo au format JPEG, PNG ou WebP.")
+        return image
+
+
 class AttendanceForm(forms.ModelForm):
     class Meta:
         model = Attendance

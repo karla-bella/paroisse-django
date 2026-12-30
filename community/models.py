@@ -148,6 +148,24 @@ class ParishSection(models.Model):
         return f"{self.get_category_display()} — {self.title}"
 
 
+class GalleryPhoto(models.Model):
+    image = models.ImageField("photo", upload_to="parish_gallery/%Y/%m/", blank=True)
+    image_url = models.URLField("adresse de la photo", blank=True)
+    caption = models.CharField("légende", max_length=180, blank=True)
+    display_order = models.PositiveSmallIntegerField("ordre d’affichage", default=0)
+    is_published = models.BooleanField("publiée", default=True)
+    uploaded_by = models.ForeignKey("community.ParishUser", on_delete=models.PROTECT, related_name="gallery_photos", verbose_name="téléversée par")
+    created_at = models.DateTimeField("téléversée le", auto_now_add=True)
+
+    class Meta:
+        ordering = ("display_order", "-created_at")
+        verbose_name = "photo de la galerie"
+        verbose_name_plural = "photos de la galerie"
+
+    def __str__(self):
+        return self.caption or f"Photo du {self.created_at:%d/%m/%Y}"
+
+
 class DailyMeditation(models.Model):
     day = models.DateField("jour", unique=True)
     title = models.CharField("titre", max_length=180)

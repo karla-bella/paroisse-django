@@ -14,9 +14,9 @@ Cette version est un vrai projet Python que tu peux ouvrir et modifier dans VS C
 - rubriques : messes, communiqués, espace des jeunes, historique, liturgie, sacrements et galerie ;
 - contenus de ces rubriques modifiables par l’administration.
 
-Dans l’espace administrateur, **Gérer les rubriques** permet d’ajouter, rechercher, filtrer, modifier, publier/dépublier et supprimer les contenus des pages. Une photo peut être téléversée pour chaque contenu de galerie. Les mots de passe créés ou modifiés par le formulaire doivent contenir au moins 8 caractères.
+Dans l’espace administrateur, **Gérer les rubriques** permet d’ajouter, rechercher, filtrer, modifier, publier/dépublier et supprimer les contenus des pages. **Gérer les photos** permet de sélectionner et téléverser plusieurs photos en une fois. Les photos sont réduites dans le navigateur puis envoyées une par une, avec une limite de 4 Mo par photo. Les mots de passe créés ou modifiés par le formulaire doivent contenir au moins 8 caractères.
 
-En local, les photos téléversées sont enregistrées dans `media/`. Sur un hébergeur, configure un stockage persistant pour les fichiers envoyés par les utilisateurs avant de t’en servir comme galerie de production ; le disque local temporaire d’un service web peut être réinitialisé lors d’un redéploiement.
+Les photos utilisent le stockage Cloudinary déjà configuré dans Django. Pour que les téléversements marchent en local et sur Vercel, renseigne `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET` dans l’environnement de l’application. Sur Vercel, ajoute ces trois variables dans **Settings → Environment Variables**, puis redéploie. Le stockage Cloudinary garde les photos disponibles après un redéploiement.
 
 Les classes Python (`ParishUser`, `Announcement`, `ParishEvent`, `DailyMeditation`, `Attendance`) représentent les données. Les vues utilisent les classes de vues de Django. Les requêtes regroupées sont dans `community/services.py`.
 
@@ -61,6 +61,8 @@ La commande te demande ton adresse courriel et un mot de passe. Ce compte obtien
 Tu peux ensuite inscrire un membre sur `/inscription/`. Le compte administrateur accède à `/administration/` et le QR imprimable se trouve sur `/administration/qr/`. Les outils avancés de Django sont sur `/django-admin/`.
 
 Après une mise à jour du code qui ajoute une migration, lance `python manage.py migrate` dans le terminal avant de relancer le site.
+
+Pour cette galerie, lance aussi `python manage.py migrate` sur la base de production après le déploiement du code, afin de créer la table des photos. Ensuite, connecte-toi avec ton compte administrateur, ouvre **Gérer les photos**, sélectionne plusieurs fichiers et lance le téléversement.
 
 ## Réglages du projet
 
