@@ -59,7 +59,13 @@ TEMPLATES = [{
 
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
-DATABASE_URL = os.getenv("NEON_POSTGRES_DATABASE_URL") or os.getenv("DATABASE_URL")
+DATABASES = {
+    "default": dj_database_url.config(
+        env="DATABASE_URL",
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
+}
 DATABASES = {
     "default": dj_database_url.config(
         env="NEON_POSTGRES_DATABASE_URL",
