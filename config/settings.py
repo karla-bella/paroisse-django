@@ -66,13 +66,6 @@ DATABASES = {
         ssl_require=not DEBUG,
     )
 }
-DATABASES = {
-    "default": dj_database_url.config(
-        env="NEON_POSTGRES_DATABASE_URL",
-        conn_max_age=600,
-        ssl_require=not DEBUG,
-    )
-}
 
 AUTH_USER_MODEL = "community.ParishUser"
 AUTH_PASSWORD_VALIDATORS = [
