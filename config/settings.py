@@ -61,7 +61,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {
     "default": dj_database_url.config(
-        env="DATABASE_URL",
+        env="RAILWAY_DATABASE_URL",
         conn_max_age=600,
         ssl_require=not DEBUG,
     )
