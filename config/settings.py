@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "community.apps.CommunityConfig",
     "cloudinary_storage",
     "cloudinary",
+    "django.contrib.sitemaps",
 ]
 
 MIDDLEWARE = [
@@ -104,7 +105,12 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "http://127.0.0.1:8000").rstrip("/")
 
-CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS",'https://web-production-d9dd83be.up.railway.app').split(",")
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS",
+    "https://paroissesaintjeankamalondo.com,"
+    "https://www.paroissesaintjeankamalondo.com,"
+    "https://web-production-d9dd83be.up.railway.app"
+).split(",")
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if os.getenv("EMAIL_HOST") else "django.core.mail.backends.console.EmailBackend"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
