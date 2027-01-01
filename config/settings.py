@@ -14,7 +14,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "ALLOWED_HOSTS",
-        "127.0.0.1,localhost,paroissesaintjean-kamalondo.vercel.app,.vercel.app,web-production-d9dd83be.up.railway.app"
+        "127.0.0.1,localhost,paroissesaintjeankamalondo.com,www.paroissesaintjeankamalondo.com"
     ).split(",")
     if host.strip()
 ]
